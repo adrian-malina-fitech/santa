@@ -1,0 +1,19 @@
+{
+  "name": "santa-bug-delivery",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "fx:generate": "node tools/generate-winter-fx.mjs"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0",
+    "pixelfx": "github:patch-gg/pixelfx#5294518"
+  },
+  "devDependencies": {
+    "vite": "^7.2.2"
+  }
+}
