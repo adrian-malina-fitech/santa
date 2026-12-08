@@ -350,11 +350,13 @@ export class ChristmasMusic {
   setPaused(paused) {
     this.paused = paused;
     this.updateVolume();
+    if (!paused && this.bufferPromise) void this.start();
   }
 
   setHidden(hidden) {
     this.hidden = hidden;
     this.updateVolume();
+    if (!hidden && this.bufferPromise) void this.start();
   }
 
   updateVolume() {

@@ -94,7 +94,7 @@ class Delivery extends Phaser.Scene {
       initialMenuShown = true;
       syncMusicControl();
       openGameMenu();
-      showSplash(game, bindMenuControl, () => { void music.start(); });
+      showSplash(game, bindMenuControl, () => { music.setPaused(false); void music.start(); });
     });
     leaderboard?.clearPending();
     this.points = 0;
@@ -2546,8 +2546,10 @@ const activate = (element, callback) => {
 };
 let paused = false;
 let initialMenuShown = false;
+let focusPausedGame = false;
 function togglePause() {
   if (!scene()?.sleigh) return;
+  focusPausedGame = false;
   paused = !paused;
   music.setPaused(paused);
   if (paused) game.scene.pause('Delivery'); else game.scene.resume('Delivery');
@@ -2972,7 +2974,30 @@ document.querySelectorAll('[data-move]').forEach((element) => {
   element.addEventListener('keyup', () => held.delete(name));
   element.addEventListener('blur', () => held.delete(name));
 });
-window.addEventListener('blur', () => { held.clear(); if (!paused && scene()?.running) togglePause(); });
+function pauseForFocusLoss() {
+  held.clear();
+  scene()?.input.keyboard?.resetKeys();
+  if (!paused && scene()?.running) {
+    togglePause();
+    focusPausedGame = true;
+  }
+}
+function recoverFocusPause() {
+  if (document.hidden) return;
+  if (focusPausedGame && !document.querySelector('dialog[open]')) {
+    if (paused) togglePause();
+    focusPausedGame = false;
+  }
+  if (music.bufferPromise) void music.start();
+}
+window.addEventListener('blur', pauseForFocusLoss);
+window.addEventListener('focus', recoverFocusPause);
+document.addEventListener('pointerdown', recoverFocusPause, { capture: true });
+document.addEventListener('keydown', recoverFocusPause, { capture: true });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseForFocusLoss();
+  else recoverFocusPause();
+});
 const snowfall = document.querySelector('.snow');
 for (let index = 0; index < 36; index += 1) {
   const flake = document.createElement('i');
