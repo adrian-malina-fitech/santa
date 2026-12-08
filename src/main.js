@@ -90,6 +90,12 @@ class Delivery extends Phaser.Scene {
   preload() { preloadWinterEffects(this); }
 
   create() {
+    if (!initialMenuShown) this.events.once(Phaser.Scenes.Events.CREATE, () => {
+      initialMenuShown = true;
+      syncMusicControl();
+      openGameMenu();
+      showSplash(game, bindMenuControl, () => { void music.start(); });
+    });
     leaderboard?.clearPending();
     this.points = 0;
     this.bonusPoints = 0;
@@ -2539,6 +2545,7 @@ const activate = (element, callback) => {
   element.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); callback(event); } });
 };
 let paused = false;
+let initialMenuShown = false;
 function togglePause() {
   if (!scene()?.sleigh) return;
   paused = !paused;
@@ -2976,8 +2983,3 @@ for (let index = 0; index < 36; index += 1) {
   snowfall.append(flake);
 }
 window.__game = game;
-game.events.once(Phaser.Core.Events.POST_STEP, () => {
-  syncMusicControl();
-  openGameMenu();
-  showSplash(game, bindMenuControl);
-});

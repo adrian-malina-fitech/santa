@@ -116,7 +116,7 @@ function makePoster(game) {
   return canvas.toDataURL('image/png');
 }
 
-export function showSplash(game, bindControl) {
+export function showSplash(game, bindControl, unlockAudio = () => {}) {
   const splash = document.getElementById('splash');
   document.getElementById('splash-art').src = makePoster(game);
   document.getElementById('splash-logo').src = makeLogo();
@@ -130,6 +130,7 @@ export function showSplash(game, bindControl) {
   const dismiss = async () => {
     if (exiting) return;
     exiting = true;
+    unlockAudio();
     enter.setAttribute('aria-disabled', 'true');
     splash.dataset.still = document.documentElement.dataset.still || 'false';
     splash.dataset.closing = 'true';
